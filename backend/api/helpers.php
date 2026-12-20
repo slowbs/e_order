@@ -16,23 +16,20 @@ function compute_fiscal_from_date($date_str) {
     }
 
     // Fiscal year runs Oct 1 - Sep 30.
-    // We will return fiscal_year as last two digits of the Buddhist Era (BE) start year,
-    // matching examples like 68, 69. For example: if date is 2024-11-01 (AD), BE = 2567,
-    // start_of_fiscal = BE (since month >= 10) -> fiscal_year = '67'.
+    // We return the fiscal END year (BE) last two digits, matching Thai fiscal year
+    // (e.g., 2024-11-01 AD -> BE 2567, month >= 10 -> end_of_fiscal 2568 -> '68').
     $d = new DateTime($date_str);
     $year = (int)$d->format('Y');
     $month = (int)$d->format('m');
 
     // Buddhist Era year
     $be_year = $year + 543;
-    // Fiscal runs Oct 1 - Sep 30. We return the fiscal END year (BE) last two digits.
     // If month >= Oct, fiscal end is next BE year; otherwise it's the current BE year.
     $end_of_fiscal = ($month >= 10) ? ($be_year + 1) : $be_year;
     $fiscal_year = substr((string)$end_of_fiscal, -2);
 
-    // first_half: Oct - Mar, second_half: Apr - Sep
-    // The new logic is now stable and promoted to production.
-    $fiscal_half = ($month >= 10 || $month <= 2) ? 'first_half' : 'second_half';
+    // first_half: Oct 1 - Mar 31, second_half: Apr 1 - Sep 30
+    $fiscal_half = ($month >= 10 || $month <= 3) ? 'first_half' : 'second_half';
 
     return [$fiscal_year, $fiscal_half];
 }
