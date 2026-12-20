@@ -56,15 +56,17 @@
 
 ---
 
-## การ Build / Production
+## การ Build / Production (`e_order_live`)
 
 ```powershell
 cd frontend
-npm run build
+npm run build -- --base=/e_order_live/
 ```
-- จะได้ไฟล์สำหรับใช้งานจริงใน `frontend/dist/`
+- **สำคัญ:** ต้องใส่ `-- --base=/e_order_live/` ทุกครั้ง เพราะ `src/main.jsx` ใช้ `basename={import.meta.env.BASE_URL}` และเว็บจริงเปิดที่ `http://localhost/e_order_live/` (ถ้าไม่ใส่ `--base` หน้าเว็บจะขาวเพราะหา `/assets/...` ไม่เจอ)
+- หลัง build เสร็จ ให้นำ `frontend/dist/index.html` และ `frontend/dist/assets/` ไปวางทับใน `c:\xampp\htdocs\e_order_live\` *(อย่าลบ `.htaccess` และโฟลเดอร์ `Back up` ใน `e_order_live`)*
 - ต้องเปิด `mod_rewrite` ใน Apache เพื่อให้ `backend/api/.htaccess` rewrite URL เข้า `prod/index.php` ได้
 - ตรวจสอบให้โฟลเดอร์ `backend/uploads/` มีสิทธิ์เขียนไฟล์ได้
+- ฝั่ง Backend (`backend/api/`) ไม่ต้อง build แค่แก้ไฟล์ก็ใช้งานได้ทันที
 
 ---
 
