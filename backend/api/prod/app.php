@@ -118,7 +118,8 @@ if (!empty($segments) && $segments[0] === 'commands') {
         // Search term 'q'
         if (!empty($params['q'])) {
             $q = '%' . $params['q'] . '%';
-            $where[] = '(command_number LIKE ? OR title LIKE ?)';
+            $where[] = '(command_number LIKE ? OR title LIKE ? OR details LIKE ?)';
+            $values[] = $q;
             $values[] = $q;
             $values[] = $q;
         }

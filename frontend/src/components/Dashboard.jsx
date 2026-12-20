@@ -12,30 +12,30 @@ export default function Dashboard() {
   const [searchTerm, setSearchTerm] = useState('');
 
   const loadData = useCallback(async () => {
-      // Fetch both summary and latest commands
-      const [summaryData, latestData] = await Promise.all([
-          fetchSummary(),
-          fetchCommands({ page, limit, q: searchTerm })
-      ]);
+    // Fetch both summary and latest commands
+    const [summaryData, latestData] = await Promise.all([
+      fetchSummary(),
+      fetchCommands({ page, limit, q: searchTerm })
+    ]);
 
-      setSummary(summaryData);
+    setSummary(summaryData);
 
-      if (latestData && Array.isArray(latestData.data)) {
-          setLatest(latestData.data);
-          setTotal(latestData.total);
-          setLimit(latestData.limit);
-      }
+    if (latestData && Array.isArray(latestData.data)) {
+      setLatest(latestData.data);
+      setTotal(latestData.total);
+      setLimit(latestData.limit);
+    }
   }, [page, limit, searchTerm]);
 
   useEffect(() => { loadData(); }, [loadData]);
 
   // Listen for global data updates
   useEffect(() => {
-      const handleUpdate = () => loadData();
-      window.addEventListener('commands-updated', handleUpdate);
-      return () => {
-          window.removeEventListener('commands-updated', handleUpdate);
-      };
+    const handleUpdate = () => loadData();
+    window.addEventListener('commands-updated', handleUpdate);
+    return () => {
+      window.removeEventListener('commands-updated', handleUpdate);
+    };
   }, [loadData]);
 
   function handleSearch() {
@@ -113,7 +113,7 @@ export default function Dashboard() {
             <thead>
               <tr className="text-xs text-slate-500 bg-slate-50 divide-x divide-slate-200 border-b border-slate-200">
                 <th className="p-3 font-medium w-[12%] text-center">หมายเลข</th>
-                <th className="p-3 font-medium w-[50%] text-center">ชื้อเรื่อง</th>
+                <th className="p-3 font-medium w-[50%] text-center">ชื่อเรื่อง</th>
                 <th className="p-3 font-medium w-[10%] text-center">ประเภท</th>
                 <th className="p-3 font-medium w-[12%] text-center">สถานะ</th>
                 <th className="p-3 font-medium w-[10%] text-center">วันที่</th>
@@ -126,13 +126,12 @@ export default function Dashboard() {
                   <td className="p-2">{r.title}</td>
                   <td className="p-2 text-center">{typeToThai(r.type)}</td>
                   <td className="p-2 text-center">
-                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        r.status === 'Completed' ? 'bg-green-100 text-green-800' :
+                    <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${r.status === 'Completed' ? 'bg-green-100 text-green-800' :
                         r.status === 'In Progress' ? 'bg-amber-100 text-amber-800' :
-                        r.status === 'Cancelled' ? 'bg-red-100 text-red-800' :
-                        'bg-slate-100 text-slate-800'
+                          r.status === 'Cancelled' ? 'bg-red-100 text-red-800' :
+                            'bg-slate-100 text-slate-800'
                       }`}>
-                      <svg className={`-ml-0.5 mr-1.5 h-2 w-2 ${ r.status === 'Completed' ? 'text-green-400' : r.status === 'In Progress' ? 'text-amber-400' : r.status === 'Cancelled' ? 'text-red-400' : 'text-slate-400' }`} fill="currentColor" viewBox="0 0 8 8">
+                      <svg className={`-ml-0.5 mr-1.5 h-2 w-2 ${r.status === 'Completed' ? 'text-green-400' : r.status === 'In Progress' ? 'text-amber-400' : r.status === 'Cancelled' ? 'text-red-400' : 'text-slate-400'}`} fill="currentColor" viewBox="0 0 8 8">
                         <circle cx={4} cy={4} r={3} />
                       </svg>
                       {statusToThai(r.status)}

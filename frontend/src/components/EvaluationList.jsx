@@ -9,9 +9,10 @@ export default function EvaluationList(){
   const [total, setTotal] = useState(0);
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
+  const [appliedQuery, setAppliedQuery] = useState('');
 
   const load = useCallback(async () => {
-      const res = await fetchCommands({ ...filters, page, limit, q: searchTerm });
+      const res = await fetchCommands({ ...filters, page, limit, q: appliedQuery });
       if (res && Array.isArray(res.data)) {
           setRows(res.data);
           setTotal(res.total);
@@ -20,7 +21,7 @@ export default function EvaluationList(){
           setRows([]);
           setTotal(0);
       }
-  }, [filters, page, limit, searchTerm]);
+  }, [filters, page, limit, appliedQuery]);
 
   useEffect(() => { load(); }, [load]);
 
@@ -33,10 +34,15 @@ export default function EvaluationList(){
       };
   }, [load]);
 
-  function onChange(e){ const {name,value} = e.target; setFilters(prev=>({...prev,[name]:value})); }
+  function onChange(e){
+    const { name, value } = e.target;
+    setFilters(prev => ({ ...prev, [name]: value }));
+    setPage(1);
+  }
   function handleSearch() {
     if (page !== 1) setPage(1);
-    else load();
+    if (appliedQuery !== searchTerm) setAppliedQuery(searchTerm);
+    else if (page === 1) load();
   }
 
   const totalPages = Math.ceil(total / limit);
@@ -73,12 +79,12 @@ export default function EvaluationList(){
           <table className="w-full text-sm table-fixed border border-slate-200">
             <thead>
               <tr className="text-xs text-slate-500 bg-slate-50 divide-x divide-slate-200 border-b border-slate-200">
-                <th className="p-3 font-medium w-[5%] text-center">ลำดับ</th>
-                <th className="p-3 font-medium w-[60%] text-left">รายการ</th>
+                <th className="p-3 font-medium w-[6%] text-center">ลำดับ</th>
+                <th className="p-3 font-medium w-[49%] text-left">รายการ</th>
                 <th className="p-3 font-medium w-[10%] text-center">ประเภท</th>
-                <th className="p-3 font-medium w-[10%] text-center">วันที่</th>
-                <th className="p-3 font-medium w-[12%] text-right">งบประมาณ</th>
-                <th className="p-3 font-medium w-[14%] text-center">สถานะ</th>
+                <th className="p-3 font-medium w-[11%] text-center">วันที่</th>
+                <th className="p-3 font-medium w-[11%] text-right">งบประมาณ</th>
+                <th className="p-3 font-medium w-[13%] text-center">สถานะ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200">
@@ -98,7 +104,7 @@ export default function EvaluationList(){
                         r.status === 'Cancelled' ? 'bg-red-100 text-red-800' :
                         'bg-slate-100 text-slate-800'
                       }`}>
-                        <svg className={`-ml-0-5 mr-1.5 h-2 w-2 ${ r.status === 'Completed' ? 'text-green-400' : r.status === 'In Progress' ? 'text-amber-400' : r.status === 'Cancelled' ? 'text-red-400' : 'text-slate-400' }`} fill="currentColor" viewBox="0 0 8 8">
+                        <svg className={`-ml-0.5 mr-1.5 h-2 w-2 ${ r.status === 'Completed' ? 'text-green-400' : r.status === 'In Progress' ? 'text-amber-400' : r.status === 'Cancelled' ? 'text-red-400' : 'text-slate-400' }`} fill="currentColor" viewBox="0 0 8 8">
                           <circle cx={4} cy={4} r={3} />
                         </svg>
                         {statusToThai(r.status)}
