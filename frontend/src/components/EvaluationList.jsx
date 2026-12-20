@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useCallback } from 'react'
 import { fetchCommands } from '../api'
 import { formatThaiDate, statusToThai, typeToThai } from '../utils/date'
+import { exportEvaluationExcel } from '../utils/exportEvaluationExcel'
+import toast from 'react-hot-toast'
 
 export default function EvaluationList(){
   const [filters, setFilters] = useState({});
@@ -10,6 +12,7 @@ export default function EvaluationList(){
   const [limit, setLimit] = useState(10);
   const [searchTerm, setSearchTerm] = useState('');
   const [appliedQuery, setAppliedQuery] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const load = useCallback(async () => {
       const res = await fetchCommands({ ...filters, page, limit, q: appliedQuery });
@@ -45,6 +48,28 @@ export default function EvaluationList(){
     else if (page === 1) load();
   }
 
+  async function handleExportExcel() {
+    setExporting(true);
+    try {
+      let res = await fetchCommands({ ...filters, page: 1, limit: 10000, q: appliedQuery });
+      if (res && res.total > (res.data?.length || 0)) {
+        res = await fetchCommands({ ...filters, page: 1, limit: res.total, q: appliedQuery });
+      }
+      const allRows = res && Array.isArray(res.data) ? res.data : [];
+      if (allRows.length === 0) {
+        toast.error('ไม่มีข้อมูลสำหรับส่งออก');
+        return;
+      }
+      await exportEvaluationExcel(allRows, filters);
+      toast.success(`ส่งออก Excel สำเร็จ (${allRows.length} รายการ)`);
+    } catch (err) {
+      console.error(err);
+      toast.error('เกิดข้อผิดพลาดในการส่งออก Excel');
+    } finally {
+      setExporting(false);
+    }
+  }
+
   const totalPages = Math.ceil(total / limit);
 
   return (
@@ -69,7 +94,17 @@ export default function EvaluationList(){
           <div className="flex items-center gap-2">
             <input type="text" value={searchTerm} onChange={e => setSearchTerm(e.target.value)} onKeyDown={e => e.key === 'Enter' && handleSearch()} placeholder="ค้นหาเลขที่/ชื่อเรื่อง..." className="border p-2 rounded" />
           </div>
-          <button onClick={handleSearch} className="px-3 py-2 bg-blue-600 text-white rounded">ค้นหา</button>
+          <button onClick={handleSearch} className="px-3 py-2 bg-blue-600 text-white rounded hover:bg-blue-700">ค้นหา</button>
+          <button
+            onClick={handleExportExcel}
+            disabled={exporting}
+            className="ml-auto inline-flex items-center gap-1.5 px-3 py-2 bg-emerald-600 text-white rounded hover:bg-emerald-700 disabled:opacity-50"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5m0 0l5-5m-5 5V4" />
+            </svg>
+            {exporting ? 'กำลังส่งออก...' : 'Export Excel'}
+          </button>
         </div>
       </div>
 
